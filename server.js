@@ -25,6 +25,8 @@ const COMMUNITY_BUCKET =
 const MEDIA_BUCKET =
     "young-prince-media";
 
+const STORIES_BUCKET =
+    "young-prince-stories";
 
 /* =========================
    SUPABASE STORAGE HELPERS
