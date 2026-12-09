@@ -83,6 +83,52 @@ async function uploadJsonToCommunityStorage(
     }
 }
 
+async function uploadJsonToStoriesStorage(
+    storagePath,
+    data
+) {
+    const { error } =
+        await supabaseAdmin.storage
+            .from(STORIES_BUCKET)
+            .upload(
+                storagePath,
+                JSON.stringify(
+                    data,
+                    null,
+                    2
+                ),
+                {
+                    contentType: "application/json",
+                    upsert: true
+                }
+            );
+
+    if (error) {
+        throw error;
+    }
+}
+
+async function getStoriesCatalogue() {
+
+    const { data, error } =
+        await supabaseAdmin.storage
+            .from(STORIES_BUCKET)
+            .download("stories.json");
+
+    if (error) {
+        if (error.message?.includes("not found")) {
+            return [];
+        }
+
+        throw error;
+    }
+
+    const text =
+        await data.text();
+
+    return JSON.parse(text);
+}
+
 async function getUploadMetadata(id) {
 
     const uploadId =
