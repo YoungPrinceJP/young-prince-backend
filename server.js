@@ -1550,6 +1550,140 @@ app.get(
     }
 );
 
+/* =========================
+   ADMIN STORY MANAGEMENT
+========================= */
+
+/* GET ALL STORIES */
+
+app.get(
+    "/api/admin/stories",
+    async (req, res) => {
+
+        if (!verifyAdminToken(req)) {
+            return res.status(401).json({
+                message: "Unauthorized."
+            });
+        }
+
+        try {
+
+            const stories =
+                await getStoriesCatalogue();
+
+            return res.json({
+                stories
+            });
+
+        } catch (error) {
+
+            console.error(
+                "ADMIN STORIES LIST ERROR:",
+                error
+            );
+
+            return res.status(500).json({
+                message: "Could not load stories."
+            });
+        }
+    }
+);
+
+/* SAVE STORY CATALOGUE */
+
+app.post(
+    "/api/admin/stories",
+    async (req, res) => {
+
+        if (!verifyAdminToken(req)) {
+            return res.status(401).json({
+                message: "Unauthorized."
+            });
+        }
+
+        try {
+
+            const stories = req.body.stories;
+
+            if (!Array.isArray(stories)) {
+                return res.status(400).json({
+                    message: "Invalid stories catalogue."
+                });
+            }
+
+            await uploadJsonToStoriesStorage(
+                "stories.json",
+                stories
+            );
+
+            return res.json({
+                message: "Stories catalogue saved successfully."
+            });
+
+        } catch (error) {
+
+            console.error(
+                "ADMIN STORIES SAVE ERROR:",
+                error
+            );
+
+            return res.status(500).json({
+                message: "Could not save stories catalogue."
+            });
+        }
+    }
+);
+
+/* DELETE STORY */
+
+app.delete(
+    "/api/admin/stories/:id",
+    async (req, res) => {
+
+        if (!verifyAdminToken(req)) {
+            return res.status(401).json({
+                message: "Unauthorized."
+            });
+        }
+
+        try {
+
+            const stories =
+                await getStoriesCatalogue();
+
+            const updatedStories =
+                stories.filter(
+                    story => story.id !== req.params.id
+                );
+
+            if (updatedStories.length === stories.length) {
+                return res.status(404).json({
+                    message: "Story not found."
+                });
+            }
+
+            await uploadJsonToStoriesStorage(
+                "stories.json",
+                updatedStories
+            );
+
+            return res.json({
+                message: "Story deleted successfully."
+            });
+
+        } catch (error) {
+
+            console.error(
+                "ADMIN STORY DELETE ERROR:",
+                error
+            );
+
+            return res.status(500).json({
+                message: "Could not delete story."
+            });
+        }
+    }
+);
 
 /* PUBLISH OWNER CONTENT */
 
