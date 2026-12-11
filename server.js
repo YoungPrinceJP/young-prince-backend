@@ -1589,6 +1589,35 @@ app.get(
     }
 );
 
+/* PUBLIC STORY CATALOGUE */
+
+app.get(
+    "/api/stories",
+    async (req, res) => {
+
+        try {
+
+            const stories =
+                await getStoriesCatalogue();
+
+            return res.json({
+                stories
+            });
+
+        } catch (error) {
+
+            console.error(
+                "PUBLIC STORIES ERROR:",
+                error
+            );
+
+            return res.status(500).json({
+                message: "Could not load stories."
+            });
+        }
+    }
+);
+
 /* SAVE STORY CATALOGUE */
 
 app.post(
