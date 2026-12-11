@@ -1630,6 +1630,90 @@ app.get(
     }
 );
 
+/* UPLOAD STORY COVER IMAGE */
+
+app.post(
+    "/api/admin/stories/cover",
+
+    (req, res, next) => {
+        if (!verifyAdminToken(req)) {
+            return res.status(401).json({
+                message: "Unauthorized."
+            });
+        }
+
+        next();
+    },
+
+    upload.single("cover"),
+
+    async (req, res) => {
+
+        if (!req.file) {
+            return res.status(400).json({
+                message: "Please choose a cover image."
+            });
+        }
+
+        const allowedImages = {
+            "image/jpeg": ".jpg",
+            "image/png": ".png",
+            "image/webp": ".webp"
+        };
+
+        const extension =
+            allowedImages[req.file.mimetype];
+
+        if (!extension) {
+
+            await fs.promises.unlink(
+                req.file.path
+            ).catch(() => {});
+
+            return res.status(400).json({
+                message: "Only JPG, PNG and WEBP images are allowed."
+            });
+        }
+
+        try {
+
+            const storagePath =
+                `${STORY_COVERS_FOLDER}/${Date.now()}-${Math.random().toString(36).slice(2)}${extension}`;
+
+            await uploadToMediaStorage(
+                req.file.path,
+                storagePath,
+                req.file.mimetype
+            );
+
+            const coverImage =
+                getStoryCoverPublicUrl(storagePath);
+
+            return res.json({
+                message: "Story cover uploaded successfully.",
+                coverImage
+            });
+
+        } catch (error) {
+
+            console.error(
+                "STORY COVER UPLOAD ERROR:",
+                error
+            );
+
+            return res.status(500).json({
+                message: "Could not upload story cover."
+            });
+
+        } finally {
+
+            await fs.promises.unlink(
+                req.file.path
+            ).catch(() => {});
+        }
+    }
+);
+
 /* SAVE STORY CATALOGUE */
 
 app.post(
