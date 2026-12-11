@@ -25,6 +25,9 @@ const COMMUNITY_BUCKET =
 const MEDIA_BUCKET =
     "young-prince-media";
 
+const STORY_COVERS_FOLDER =
+    "story-covers";
+
 const STORIES_BUCKET =
     "young-prince-stories";
 
@@ -189,6 +192,15 @@ async function uploadToMediaStorage(
     if (error) {
         throw error;
     }
+}
+
+function getStoryCoverPublicUrl(storagePath) {
+    const { data } =
+        supabaseAdmin.storage
+            .from(MEDIA_BUCKET)
+            .getPublicUrl(storagePath);
+
+    return data.publicUrl;
 }
 
 async function uploadJsonToMediaStorage(
