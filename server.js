@@ -1884,19 +1884,20 @@ app.post(
             const now = new Date().toISOString();
 
             const metadata = {
-                id,
-                title,
-                description,
-                category,
-                originalName: req.file?.originalname || null,
-                storedName: req.file?.filename || null,
-                storagePath: uploadedStoragePath,
-                mimeType: req.file?.mimetype || null,
-                size: req.file?.size || 0,
-                uploadedAt: now,
-                publishedAt: now,
-                status: "published"
-            };
+            id,
+            title,
+            description,
+            category,
+            important: req.body.important === "true",
+            originalName: req.file?.originalname || null,
+            storedName: req.file?.filename || null,
+            storagePath: uploadedStoragePath,
+            mimeType: req.file?.mimetype || null,
+            size: req.file?.size || 0,
+            uploadedAt: now,
+            publishedAt: now,
+            status: "published"
+};
 
             if (req.file) {
                 await uploadToMediaStorage(
