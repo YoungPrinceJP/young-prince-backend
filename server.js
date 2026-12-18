@@ -324,11 +324,12 @@ app.use(
         ],
 
         methods: [
-            "GET",
-            "POST",
-            "DELETE",
-            "OPTIONS"
-        ],
+    "GET",
+    "POST",
+    "PATCH",
+    "DELETE",
+    "OPTIONS"
+],
 
         allowedHeaders: [
             "Content-Type",
