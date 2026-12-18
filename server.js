@@ -1298,14 +1298,15 @@ app.get(
                         )
                     ) {
                         items.push({
-                            id: metadata.id,
-                            title: metadata.title,
-                            description: metadata.description,
-                            category: metadata.category,
-                            mimeType: metadata.mimeType,
-                            publishedAt: metadata.publishedAt,
-                            fileUrl: `/api/media/${encodeURIComponent(metadata.id)}/file`
-                        });
+    id: metadata.id,
+    title: metadata.title,
+    description: metadata.description,
+    category: metadata.category,
+    important: Boolean(metadata.important),
+    mimeType: metadata.mimeType,
+    publishedAt: metadata.publishedAt,
+    fileUrl: `/api/media/${encodeURIComponent(metadata.id)}/file`
+});
                     }
                 } catch {
                     continue;
