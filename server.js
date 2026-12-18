@@ -1950,6 +1950,69 @@ app.post(
     }
 );
 
+/* =========================
+   UPDATE PUBLICATION IMPORTANCE
+========================= */
+
+app.patch(
+    "/api/admin/media/:id/important",
+    async (req, res) => {
+
+        if (!verifyAdminToken(req)) {
+            return res.status(401).json({
+                message: "Unauthorized."
+            });
+        }
+
+        if (typeof req.body.important !== "boolean") {
+            return res.status(400).json({
+                message: "Invalid importance value."
+            });
+        }
+
+        const id = path.basename(String(req.params.id));
+
+        try {
+            const metadata = await getMediaMetadata(id);
+
+            if (!metadata) {
+                return res.status(404).json({
+                    message: "Publication not found."
+                });
+            }
+
+            metadata.important = req.body.important;
+
+            const { error } = await supabaseAdmin.storage
+                .from(MEDIA_BUCKET)
+                .upload(
+                    `metadata/${id}.json`,
+                    JSON.stringify(metadata, null, 2),
+                    {
+                        contentType: "application/json",
+                        upsert: true
+                    }
+                );
+
+            if (error) {
+                throw error;
+            }
+
+            return res.json({
+                success: true,
+                message: "Publication importance updated.",
+                item: metadata
+            });
+
+        } catch (error) {
+            console.error("UPDATE IMPORTANCE ERROR:", error);
+
+            return res.status(500).json({
+                message: "Could not update publication importance."
+            });
+        }
+    }
+);
 
 /* =========================
    DELETE OWNER PUBLICATION
