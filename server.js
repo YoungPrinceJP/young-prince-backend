@@ -1890,6 +1890,8 @@ app.post(
             title,
             description,
             category,
+            source: String(req.body.source || "").trim().slice(0, 300),
+            verificationStatus: String(req.body.verificationStatus || "").trim(),
             important: req.body.important === "true",
             originalName: req.file?.originalname || null,
             storedName: req.file?.filename || null,
