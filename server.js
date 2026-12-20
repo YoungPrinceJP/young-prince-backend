@@ -1303,6 +1303,8 @@ app.get(
     title: metadata.title,
     description: metadata.description,
     category: metadata.category,
+    source: metadata.source || "",
+    verificationStatus: metadata.verificationStatus || "",
     important: Boolean(metadata.important),
     mimeType: metadata.mimeType,
     publishedAt: metadata.publishedAt,
