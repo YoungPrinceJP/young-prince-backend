@@ -1242,6 +1242,43 @@ res.send(buffer);
     }
 );
 
+// GET COMMENTS FOR A NEWS PUBLICATION
+app.get("/api/media/:id/comments", async (req, res) => {
+    try {
+        const mediaId = String(req.params.id || "").trim();
+
+        if (!mediaId) {
+            return res.status(400).json({
+                message: "Invalid publication ID."
+            });
+        }
+
+        const { data, error } = await supabase
+            .from("news_comments")
+            .select("id, commenter_name, comment_text, created_at")
+            .eq("media_id", mediaId)
+            .order("created_at", { ascending: true });
+
+        if (error) {
+            console.error("NEWS COMMENTS ERROR:", error);
+            return res.status(500).json({
+                message: "Could not load comments."
+            });
+        }
+
+        return res.json({
+            comments: data || []
+        });
+
+    } catch (error) {
+        console.error("NEWS COMMENTS ERROR:", error);
+
+        return res.status(500).json({
+            message: "Could not load comments."
+        });
+    }
+});
+
 /* =========================
    PUBLIC OWNER MEDIA FEED
 ========================= */
