@@ -1322,6 +1322,53 @@ app.post("/api/media/:id/comments", async (req, res) => {
     }
 });
 
+// GET LIKES FOR A NEWS PUBLICATION
+app.get("/api/media/:id/likes", async (req, res) => {
+    try {
+        const mediaId = String(req.params.id || "").trim();
+        const visitorId = String(req.query.visitorId || "").trim();
+
+        if (!mediaId) {
+            return res.status(400).json({
+                message: "Invalid publication ID."
+            });
+        }
+
+        const { count, error } = await supabase
+            .from("news_likes")
+            .select("*", { count: "exact", head: true })
+            .eq("media_id", mediaId);
+
+        if (error) throw error;
+
+        let liked = false;
+
+        if (visitorId) {
+            const { data, error: likeError } = await supabase
+                .from("news_likes")
+                .select("id")
+                .eq("media_id", mediaId)
+                .eq("visitor_id", visitorId)
+                .maybeSingle();
+
+            if (likeError) throw likeError;
+            liked = Boolean(data);
+        }
+
+        return res.json({
+            likes: count || 0,
+            liked
+        });
+
+    } catch (error) {
+        console.error("NEWS LIKES ERROR:", error);
+
+        return res.status(500).json({
+            message: "Could not load likes."
+        });
+    }
+});
+
 /* =========================
    PUBLIC OWNER MEDIA FEED
 ========================= */
