@@ -1253,7 +1253,7 @@ app.get("/api/media/:id/comments", async (req, res) => {
             });
         }
 
-        const { data, error } = await supabase
+        const { data, error } = await supabaseAdmin
             .from("news_comments")
             .select("id, commenter_name, comment_text, created_at")
             .eq("media_id", mediaId)
@@ -1292,7 +1292,7 @@ app.post("/api/media/:id/comments", async (req, res) => {
             });
         }
 
-        const { data, error } = await supabase
+        const { data, error } = await supabaseAdmin
             .from("news_comments")
             .insert({
                 media_id: mediaId,
@@ -1334,7 +1334,7 @@ app.get("/api/media/:id/likes", async (req, res) => {
             });
         }
 
-        const { count, error } = await supabase
+        const { count, error } = await supabaseAdmin
             .from("news_likes")
             .select("*", { count: "exact", head: true })
             .eq("media_id", mediaId);
@@ -1344,7 +1344,7 @@ app.get("/api/media/:id/likes", async (req, res) => {
         let liked = false;
 
         if (visitorId) {
-            const { data, error: likeError } = await supabase
+            const { data, error: likeError } = await supabaseAdmin
                 .from("news_likes")
                 .select("id")
                 .eq("media_id", mediaId)
@@ -1365,6 +1365,70 @@ app.get("/api/media/:id/likes", async (req, res) => {
 
         return res.status(500).json({
             message: "Could not load likes."
+        });
+    }
+});
+
+// LIKE OR UNLIKE A NEWS PUBLICATION
+app.post("/api/media/:id/likes", async (req, res) => {
+    try {
+        const mediaId = String(req.params.id || "").trim();
+        const visitorId = String(req.body.visitorId || "").trim();
+
+        if (!mediaId || visitorId.length < 10 || visitorId.length > 100) {
+            return res.status(400).json({
+                message: "Invalid publication or visitor ID."
+            });
+        }
+
+        const { data: existing, error: lookupError } = await supabaseAdmin
+            .from("news_likes")
+            .select("id")
+            .eq("media_id", mediaId)
+            .eq("visitor_id", visitorId)
+            .maybeSingle();
+
+        if (lookupError) throw lookupError;
+
+        let liked;
+
+        if (existing) {
+            const { error } = await supabaseAdmin
+                .from("news_likes")
+                .delete()
+                .eq("id", existing.id);
+
+            if (error) throw error;
+            liked = false;
+        } else {
+            const { error } = await supabaseAdmin
+                .from("news_likes")
+                .insert({
+                    media_id: mediaId,
+                    visitor_id: visitorId
+                });
+
+            if (error) throw error;
+            liked = true;
+        }
+
+        const { count, error: countError } = await supabaseAdmin
+            .from("news_likes")
+            .select("*", { count: "exact", head: true })
+            .eq("media_id", mediaId);
+
+        if (countError) throw countError;
+
+        return res.json({
+            liked,
+            likes: count || 0
+        });
+
+    } catch (error) {
+        console.error("NEWS LIKE UPDATE ERROR:", error);
+
+        return res.status(500).json({
+            message: "Could not update your like."
         });
     }
 });
