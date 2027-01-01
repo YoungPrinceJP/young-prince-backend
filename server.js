@@ -2211,6 +2211,60 @@ app.patch(
 );
 
 /* =========================
+   ADMIN DELETE NEWS COMMENT
+========================= */
+
+app.delete(
+    "/api/admin/media/:id/comments/:commentId",
+    async (req, res) => {
+
+        if (!verifyAdminToken(req)) {
+            return res.status(401).json({
+                message: "Unauthorized."
+            });
+        }
+
+        try {
+            const mediaId = path.basename(String(req.params.id || ""));
+            const commentId = Number(req.params.commentId);
+
+            if (!mediaId || !Number.isSafeInteger(commentId) || commentId < 1) {
+                return res.status(400).json({
+                    message: "Invalid publication or comment ID."
+                });
+            }
+
+            const { data, error } = await supabaseAdmin
+                .from("news_comments")
+                .delete()
+                .eq("media_id", mediaId)
+                .eq("id", commentId)
+                .select("id");
+
+            if (error) throw error;
+
+            if (!data || data.length === 0) {
+                return res.status(404).json({
+                    message: "Comment not found."
+                });
+            }
+
+            return res.json({
+                success: true,
+                message: "Comment deleted successfully."
+            });
+
+        } catch (error) {
+            console.error("DELETE NEWS COMMENT ERROR:", error);
+
+            return res.status(500).json({
+                message: "Could not delete comment."
+            });
+        }
+    }
+);
+
+/* =========================
    DELETE OWNER PUBLICATION
 ========================= */
 
