@@ -1279,6 +1279,49 @@ app.get("/api/media/:id/comments", async (req, res) => {
     }
 });
 
+// SUBMIT A NEWS COMMENT
+app.post("/api/media/:id/comments", async (req, res) => {
+    try {
+        const mediaId = String(req.params.id || "").trim();
+        const commenterName = String(req.body.name || "").trim().slice(0, 50);
+        const commentText = String(req.body.comment || "").trim().slice(0, 1000);
+
+        if (!mediaId || commenterName.length < 2 || commentText.length < 2) {
+            return res.status(400).json({
+                message: "Please provide your name and a valid comment."
+            });
+        }
+
+        const { data, error } = await supabase
+            .from("news_comments")
+            .insert({
+                media_id: mediaId,
+                commenter_name: commenterName,
+                comment_text: commentText
+            })
+            .select("id, commenter_name, comment_text, created_at")
+            .single();
+
+        if (error) {
+            console.error("COMMENT SUBMISSION ERROR:", error);
+            return res.status(500).json({
+                message: "Could not submit your comment."
+            });
+        }
+
+        return res.status(201).json({
+            message: "Comment published successfully.",
+            comment: data
+        });
+
+    } catch (error) {
+        console.error("COMMENT SUBMISSION ERROR:", error);
+        return res.status(500).json({
+            message: "Could not submit your comment."
+        });
+    }
+});
+
 /* =========================
    PUBLIC OWNER MEDIA FEED
 ========================= */
